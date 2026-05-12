@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .contact-card {
+        max-width: 500px;
+        margin: 60px auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        text-align: center;
+    }
+
+    .contact-card h2 {
+        color: #506d89;
+        margin-bottom: 10px;
+    }
+
+    .contact-card p {
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    .contact-card .label {
+        font-weight: 600;
+        color: #333;
+    }
+</style>
+
+<div class="contact-card">
+    <h2>Owner Details</h2>
+
+    <p><span class="label">Hostel:</span> {{ hostel.name }}</p>
+    <p><span class="label">Owner Name:</span> {{ owner.name }}</p>
+    <p><span class="label">Email:</span> {{ owner.email }}</p>
+    <p><span class="label">Phone:</span> {{ owner.phone }}</p>
+</div>
+
+{% endblock %}

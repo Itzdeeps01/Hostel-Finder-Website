@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="min-height: 60vh;">
+    <h1 style="margin-bottom: 2rem;">My Wishlist ❤️</h1>
+
+    {% if hostels %}
+    <div class="hostel-grid">
+        {% for hostel in hostels %}
+        <!-- Compact Hostel Card -->
+        <div class="hostel-card">
+            <div class="hostel-image" style="background-image: url('{{ hostel.image.url }}'); height: 200px;"></div>
+            <div class="hostel-body">
+                <h3>{{ hostel.name }}</h3>
+                <p>{{ hostel.address }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="hostel-price">₹{{ hostel.rent }}</span>
+                    <div>
+                        <a href="{% url 'hostel_detail' hostel.id %}" class="btn btn-primary">View</a>
+                        <a href="{% url 'toggle_wishlist' hostel.id %}" class="btn btn-outline"
+                            style="border-color: #ef4444; color: #ef4444;">Remove</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; color: var(--text-muted); padding: 4rem;">
+        <h2>Your wishlist is empty 😢</h2>
+        <p>Go find some awesome hostels!</p>
+        <a href="{% url 'hostels' %}" class="btn btn-primary" style="margin-top: 1rem;">Browse Hostels</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main style="min-height:85vh; display:flex; align-items:center; justify-content:center; position: relative;">
+
+    <div class="auth-card" data-aos="zoom-in" data-aos-duration="800">
+        <h1 class="auth-title">Owner</h1>
+
+        <h2 class="auth-title">Login Form</h2>
+
+        <div class="auth-toggle">
+            <span class="toggle-btn active">Login</span>
+            <a href="{% url 'ownersignup' %}" class="toggle-btn">Signup</a>
+
+        </div>
+
+        <form class="auth-form" method="POST">
+            {% csrf_token %}
+
+            <input type="email" name="email" placeholder="Email address" required>
+
+            <input type="password" name="password" placeholder="Password" required>
+
+            <div class="auth-extra">
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            is a admin ?
+            <a href="/ownersignup">Signup as Admin</a>
+        </p>
+
+    </div>
+
+</main>
+
+{% endblock %}

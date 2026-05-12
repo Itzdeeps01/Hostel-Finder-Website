@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 40px auto; padding: 20px;">
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.8rem; font-weight: 600; color: #dc2626;">Raise an Issue</h2>
+        <p style="color: var(--text-muted);">Report a problem with your room or amenities at {{ booking.hostel.name }}.
+        </p>
+    </div>
+
+    <div class="card" style="padding: 2rem; background: white; border-radius: 16px; border: 1px solid #fee2e2;">
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Issue Category</label>
+                <select name="title" required style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; outline: none; background: white; cursor: pointer;">
+                    <option value="" disabled selected>Select an issue category</option>
+                    <option value="Electrical Issue">Electrical Issue</option>
+                    <option value="Plumbing Issue">Plumbing Issue</option>
+                    <option value="Cleaning / Hygiene">Cleaning / Hygiene</option>
+                    <option value="Wi-Fi / Internet">Wi-Fi / Internet</option>
+                    <option value="Furniture / Fixtures">Furniture / Fixtures</option>
+                    <option value="Security / Safety">Security / Safety</option>
+                    <option value="Food / Mess">Food / Mess</option>
+                    <option value="Noise / Disturbance">Noise / Disturbance</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Detailed Description</label>
+                <textarea name="description" rows="5" placeholder="Please describe the issue in detail..." required
+                    style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; outline: none; resize: vertical;"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; padding: 1rem; border-radius: 12px; font-weight: 600; background: #dc2626; border-color: #dc2626;">Submit
+                Issue Ticket</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 1rem; text-align: center;">
+        <a href="{% url 'my_bookings' %}" style="color: #64748b; text-decoration: underline; font-size: 0.9rem;">Back to
+            Bookings</a>
+    </div>
+</div>
+{% endblock %}

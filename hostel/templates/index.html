@@ -1,0 +1,432 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<!-- HERO SECTION -->
+<section class="hero" id="search">
+  <div class="hero-inner">
+    <div data-aos="fade-right" data-aos-duration="1000">
+      <div class="hero-highlight">
+        🔍 Verified hostels near you
+      </div>
+      <h1 class="hero-title">Find your perfect hostel in minutes.</h1>
+      <p class="hero-subtitle">
+        Search hostels by city, college, budget, and facilities. Compare options,
+        check ratings, and contact owners directly.
+      </p>
+
+      <div class="hero-badges">
+        <span class="badge">🏫 Near top colleges</span>
+        <span class="badge">🛡️ Safe & secure</span>
+        <span class="badge">💸 Budget-friendly options</span>
+      </div>
+    </div>
+
+    <!-- SEARCH CARD -->
+    <div class="search-card" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+      <h2 class="search-title">Search hostels</h2>
+      <form method="GET" action="{% url 'search_hostels' %}">
+        <div class="search-grid">
+          <div class="search-field">
+            <label for="location">Location / College</label>
+            <input type="text" id="location" name="location" placeholder="e.g. Pune, SP College" />
+          </div>
+
+          <div class="search-field">
+            <label for="gender">Hostel for</label>
+            <select id="gender" name="gender">
+              <option value="any">Any</option>
+              <option value="boys">Boys</option>
+              <option value="girls">Girls</option>
+              <option value="coed">Co-ed</option>
+            </select>
+          </div>
+
+          <div class="search-field">
+            <label for="budget">Max budget (₹ / month)</label>
+            <input type="number" id="budget" name="budget" placeholder="e.g. 6000" min="1000" />
+          </div>
+
+
+          <div class="search-field">
+            <label for="sharing">Room type</label>
+            <select id="sharing">
+              <option value="any">Any</option>
+              <option value="single">Single</option>
+              <option value="double">Double</option>
+              <option value="triple">Triple+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-footer">
+          <p class="search-tip">
+            Tip: Try searching with your college name for better results.
+          </p>
+          <button type="submit" class="btn btn-primary">
+            Search hostels
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- OFFERS SECTION -->
+<section class="offers-section" data-aos="fade-up" data-aos-duration="800"
+  style="max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem 0.5rem; position: relative; z-index: 2;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+    <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+      <span style="font-size: 1.4rem;">🔥</span> Hot Offers
+    </h3>
+    <div style="display: flex; gap: 0.5rem;">
+      <button class="btn-ghost"
+        style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;"
+        onclick="document.querySelector('.offers-scroll').scrollBy({left: -300, behavior: 'smooth'})">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button class="btn-ghost"
+        style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;"
+        onclick="document.querySelector('.offers-scroll').scrollBy({left: 300, behavior: 'smooth'})">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="offers-scroll"
+    style="display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory;">
+
+    <!-- Offer 1 -->
+    <div
+      style="min-width: 300px; background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 1.2rem; border-radius: 20px; color: white; position: relative; overflow: hidden; scroll-snap-align: start; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);">
+      <div
+        style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+      </div>
+      <span
+        style="background: rgba(255,255,255,0.2); font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 500;">First
+        Booking</span>
+      <div style="margin-top: 0.8rem;">
+        <div style="font-size: 1.5rem; font-weight: 800;">FLAT ₹500 OFF</div>
+        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1rem;">On your first month rent</div>
+        <div
+          style="background: white; color: #6366f1; display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+          <span>WELCOME500</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offer 2 -->
+    <div
+      style="min-width: 300px; background: linear-gradient(135deg, #ec4899, #f43f5e); padding: 1.2rem; border-radius: 20px; color: white; position: relative; overflow: hidden; scroll-snap-align: start; box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.3);">
+      <div
+        style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+      </div>
+      <span
+        style="background: rgba(255,255,255,0.2); font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 500;">Referral</span>
+      <div style="margin-top: 0.8rem;">
+        <div style="font-size: 1.5rem; font-weight: 800;">EARN ₹1000</div>
+        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1rem;">Invite friends to HostelFinder</div>
+        <div
+          style="background: white; color: #ec4899; display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+          <span>INVITE10</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offer 3 -->
+    <div
+      style="min-width: 300px; background: linear-gradient(135deg, #f59e0b, #d97706); padding: 1.2rem; border-radius: 20px; color: white; position: relative; overflow: hidden; scroll-snap-align: start; box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.3);">
+      <div
+        style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+      </div>
+      <span
+        style="background: rgba(255,255,255,0.2); font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 500;">Semester
+        Pass</span>
+      <div style="margin-top: 0.8rem;">
+        <div style="font-size: 1.5rem; font-weight: 800;">FREE LAUNDRY</div>
+        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1rem;">With 6-month booking plan</div>
+        <div
+          style="background: white; color: #d97706; display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+          <span>6MONTHS</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offer 4 -->
+    <div
+      style="min-width: 300px; background: linear-gradient(135deg, #10b981, #059669); padding: 1.2rem; border-radius: 20px; color: white; position: relative; overflow: hidden; scroll-snap-align: start; box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.3);">
+      <div
+        style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+      </div>
+      <span
+        style="background: rgba(255,255,255,0.2); font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 500;">Partner
+        Offer</span>
+      <div style="margin-top: 0.8rem;">
+        <div style="font-size: 1.5rem; font-weight: 800;">20% OFF FOOD</div>
+        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1rem;">At partner mess facilities</div>
+        <div
+          style="background: white; color: #059669; display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+          <span>FOODIE20</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="hostels">
+  <!-- FILTER SIDEBAR -->
+  <aside class="sidebar">
+    <h3>Find Your Perfect Stay</h3>
+    <!-- GOOGLE MAP -->
+    <!-- LEAFLET MAP -->
+    <div
+      style="margin-top: 1rem; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); position: relative;">
+      <div id="map" style="width: 100%; height: 350px; z-index: 1;"></div>
+      <div
+        style="background: var(--primary); color: white; padding: 10px; text-align: center; font-weight: 600; cursor: default;">
+        <span style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          Interactive Map
+        </span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RESULT LIST -->
+  <section>
+    <!-- RECOMMENDED SECTION (New Design) -->
+    <section style="margin-bottom: 3rem;" data-aos="fade-up" data-aos-duration="800">
+      <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem;">
+        <div
+          style="background: linear-gradient(135deg, #f59e0b, #d97706); padding: 0.4rem; border-radius: 8px; color: white; display: flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z">
+            </path>
+          </svg>
+        </div>
+        <div>
+          <h2 style="font-size: 1.4rem; margin: 0; line-height: 1;">Premium Picks</h2>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.2rem 0 0;">Top rated hostels for you</p>
+        </div>
+      </div>
+
+      <div class="recommended-scroll"
+        style="display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1.5rem; margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem;">
+        {% for hostel in recommended_hostels %}
+        <!-- Creative No-Image Card -->
+        <div class="rec-card"
+          style="min-width: 280px; background: white; border-radius: 20px; padding: 1.5rem; position: relative; overflow: hidden; border: 1px solid rgba(14, 165, 233, 0.2); box-shadow: 0 10px 30px -5px rgba(14, 165, 233, 0.15); transition: transform 0.3s ease;">
+          <!-- Decorative BG Shape -->
+          <div
+            style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(37, 99, 235, 0.1)); border-radius: 50%;">
+          </div>
+
+          <div style="position: relative; z-index: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+              <span class="tag-pill" style="background: #e0f2fe; color: #0284c7;">{{ hostel.category.name }}</span>
+              <div
+                style="display: flex; align-items: center; gap: 4px; font-weight: 700; color: #f59e0b; font-size: 0.9rem;">
+                <span>4.8</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                </svg>
+              </div>
+            </div>
+
+            <h3
+              style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; line-height: 1.3;">
+              {{ hostel.name }}</h3>
+            <div
+              style="display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.2rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              {{ hostel.address }}
+            </div>
+
+            <div
+              style="padding-top: 1rem; border-top: 1px dashed #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Starting at</span>
+                <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary-dark);">₹{{ hostel.rent }}</div>
+              </div>
+              <a href="/hostel/{{hostel.id}}"
+                style="background: var(--primary-light); color: var(--primary-dark); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- MAIN LIST HEADER -->
+    <div class="results-header">
+      <div>
+        <h2>All Hostels</h2>
+        <p class="results-count" id="results-count">
+          Find your best match found
+        </p>
+      </div>
+    </div>
+
+
+    <div class="hostel-grid" id="hostel-list">
+
+      {% for hostel in hostels %}
+      <article class="hostel-card" data-location="{{hostel.address}}" data-gender="{{hostel.category}}"
+        data-price="{{hostel.rent}}" data-aos="fade-up" data-aos-duration="800">
+
+        <div class="hostel-image" style="background-image: url('{{ hostel.image.url }}')">
+        </div>
+
+        <div class="hostel-body">
+          <div class="hostel-header-row">
+            <div>
+              <h3 class="hostel-name">{{hostel.name}}</h3>
+              <p class="hostel-location">{{hostel.address}}</p>
+            </div>
+            <span class="tag-pill">{{hostel.category}}</span>
+          </div>
+
+          <div class="hostel-meta">
+            <span>{{hostel.description}}</span>
+            <span>Wi-Fi • Mess • Laundry</span>
+            <span>0.5 km from campus</span>
+          </div>
+
+          <div class="hostel-footer-row">
+            <div>
+              <p class="hostel-price">
+                ₹{{hostel.rent}} <span>/ month</span>
+              </p>
+              <span class="rating-pill">⭐ 4.5 (120 reviews)</span>
+            </div>
+            <div>
+              <a href="{% url 'hostel_detail' hostel.id %}" class="btn btn-outline">
+                View details
+              </a>
+
+            </div>
+          </div>
+
+        </div>
+      </article>
+      {% endfor %}
+
+    </div>
+  </section>
+</main>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Initialize map centered on Pune (or default)
+    var map = L.map('map').setView([18.5204, 73.8567], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Custom icon
+    var hostelIcon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/markers/marker-icon-2x-blue.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    var markers = [];
+
+    {% for hostel in hostels %}
+    {% if hostel.latitude and hostel.longitude %}
+    var lat = {{ hostel.latitude }
+  };
+  var lon = {{ hostel.longitude }};
+  var name = "{{ hostel.name|escapejs }}";
+  var address = "{{ hostel.address|escapejs }}";
+  var rent = "{{ hostel.rent }}";
+  var url = "/hostel/{{ hostel.id }}";
+
+  var marker = L.marker([lat, lon], { icon: hostelIcon }).addTo(map);
+  marker.bindPopup(`
+                <div style="min-width: 150px;">
+                  <h4 style="margin:0 0 5px 0; color:#0ea5e9;">${name}</h4>
+                  <p style="margin:0 0 5px 0; font-size:12px;">${address}</p>
+                  <strong style="display:block; margin-bottom:5px;">₹${rent}/mo</strong>
+                  <a href="${url}" style="color:#2563eb; text-decoration:underline; font-size:12px;">View Details</a>
+                </div>
+              `);
+  markers.push(marker);
+  {% endif %}
+  {% endfor %}
+
+  if (markers.length > 0) {
+    var group = new L.featureGroup(markers);
+    map.fitBounds(group.getBounds().pad(0.1));
+  }
+
+  // Referral Code Copy Logic
+  document.querySelectorAll('.offers-scroll div[style*="cursor: pointer"]').forEach(item => {
+    item.addEventListener('click', function () {
+      const code = this.querySelector('span').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const originalText = this.innerHTML;
+        this.innerHTML = `<span>Copied!</span> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        setTimeout(() => {
+          this.innerHTML = originalText;
+        }, 2000);
+      });
+    });
+  });
+    });
+</script>
+
+{% endblock%}

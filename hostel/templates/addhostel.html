@@ -1,0 +1,119 @@
+{% extends 'ownerindex.html' %}
+{% block content %}
+
+<style>
+    /* Light version of dashboard background */
+    body {
+        background-color: #eef2f6;
+        /* light slate */
+    }
+
+    .form-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 90vh;
+    }
+
+    /* Bigger card */
+    .form-card {
+        background: #506d89;
+        /* soft light purple */
+        width: 520px;
+        /* increased size */
+        padding: 35px 40px;
+        /* more spacing */
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .form-card h2 {
+        text-align: center;
+        color: #2e3f4f;
+        /* dashboard heading color */
+        margin-bottom: 25px;
+        font-size: 26px;
+    }
+
+    .form-card label {
+        font-weight: 600;
+        color: #2e3f4f;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #455f77;
+        outline: none;
+        margin-bottom: 18px;
+        font-size: 15px;
+    }
+
+    .form-card textarea {
+        resize: none;
+        height: 110px;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+        border-color: #506d89;
+        box-shadow: 0 0 0 2px rgba(107, 75, 196, 0.2);
+    }
+
+    .form-card button {
+        width: 100%;
+        background: #506d89;
+        /* matches purple accent */
+        color: #fff;
+        padding: 13px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .form-card button:hover {
+        background: #5638a5;
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="form-card">
+        <h2>Add Hostel</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <input type="text" name="name" placeholder="Hostel Name" required>
+
+            <input type="number" name="rent" placeholder="Rent (₹)" required>
+
+            <input type="text" name="address" placeholder="Address" required>
+
+            <label>Category</label>
+            <select name="category_id" required>
+                <option value="">Select Category</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+
+            <textarea name="description" placeholder="Description" required></textarea>
+
+            <label>Hostel Image</label>
+            <input type="file" name="image" required>
+
+            <button type="submit">Add Hostel</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

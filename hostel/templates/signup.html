@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main style="min-height:85vh; width: 100%; display:flex; align-items:center; justify-content:center; position: relative;">
+
+    <div class="auth-card" data-aos="zoom-in" data-aos-duration="800" style="max-width: 550px; padding: 3rem 4rem;">
+
+        <h2 class="auth-title">Signup Form</h2>
+
+        <div class="auth-toggle">
+            <a href="/login" class="toggle-btn">Login</a>
+            <span class="toggle-btn active">Signup</span>
+        </div>
+
+        <form class="auth-form" method="POST">
+
+            {% csrf_token %}
+
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{error}}
+            </div>
+            {% endif %}
+
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="email" name="email" placeholder="Email address" required>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="password" name="conpassword" placeholder="Confirm password" required>
+            </div>
+
+            <button type="submit" class="auth-submit">Signup</button>
+        </form>
+
+    </div>
+
+</main>
+
+{% endblock %}

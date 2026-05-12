@@ -1,0 +1,41 @@
+{% extends 'ownerindex.html' %}
+{% block title %}Evict Tenant{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; margin-top: 2rem;">
+    <h2 style="color: #dc2626; margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.8rem;">
+        <i class="fas fa-exclamation-triangle"></i> Evict Tenant
+    </h2>
+
+    <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+        <p style="margin-top: 0; color: #991b1b; font-weight: 600; font-size: 1.05rem;">You are about to evict:</p>
+        <div style="margin-top: 1rem; color: #7f1d1d;">
+            <p style="margin-bottom: 0.5rem;"><strong>Tenant Name:</strong> {{ booking.user.username }} ({{ booking.user.email }})</p>
+            <p style="margin-bottom: 0.5rem;"><strong>Hostel:</strong> {{ booking.hostel.name }}</p>
+            {% if booking.room %}
+            <p style="margin-bottom: 0;"><strong>Room:</strong> Room {{ booking.room.room_number }} (Floor {{ booking.room.floor }})</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; font-weight: 600; margin-bottom: 0.8rem; color: #334155;">Reason for Eviction <span style="color: #dc2626;">*</span></label>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.8rem;">Please provide a valid reason for evicting this tenant (e.g., misbehavior, smoking, non-payment). This will be visible to the tenant.</p>
+            <textarea name="eviction_reason" rows="5" required
+                style="width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1rem; font-family: inherit; font-size: 0.95rem; resize: vertical;"
+                placeholder="Details of rule violation or other reasons..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <a href="{% url 'owner_bookings' %}" style="flex: 1; text-align: center; padding: 1rem; border: 1px solid #cbd5e1; border-radius: 12px; background: white; color: #64748b; font-weight: 600; text-decoration: none;">
+                Cancel
+            </a>
+            <button type="submit" style="flex: 1; background: #dc2626; color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s; padding: 1rem;">
+                Confirm Eviction
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

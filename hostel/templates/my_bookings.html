@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-size: 1.8rem; font-weight: 600;">My Bookings</h2>
+            <p style="color: var(--text-muted);">Manage your hostel bookings and payments.</p>
+        </div>
+        <a href="{% url 'my_issues' %}" class="btn btn-outline" style="border-color: #dc2626; color: #dc2626;"><i class="fas fa-exclamation-circle"></i> View My Issues</a>
+    </div>
+
+    {% if bookings %}
+    <div style="overflow-x: auto;">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Hostel</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>
+                        <div style="color: #0f172a; font-weight: 600; font-size: 1.05rem;">{{ booking.hostel.name }}
+                        </div>
+                        <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;">
+                            {{ booking.check_in_date|date:"M d, Y" }} - {{ booking.check_out_date|date:"M d, Y" }}
+                        </div>
+                        {% if booking.room %}
+                        <div
+                            style="font-size: 0.8rem; color: #0284c7; margin-top: 0.3rem; background: #e0f2fe; display: inline-block; padding: 0.1rem 0.6rem; border-radius: 99px;">
+                            Room {{ booking.room.room_number }} ({{ booking.room.floor }})
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="font-size: 0.8em; color: var(--text-muted);">Booking #{{ booking.id }}</div>
+                    </td>
+                    <td style="font-weight: 600; color: var(--primary);">₹{{ booking.total_price }}</td>
+                    <td>
+                        {% if booking.status == 'Confirmed' %}
+                        <span
+                            style="background: #dcfce7; color: #166534; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Confirmed
+                            (Paid)</span>
+                        {% elif booking.status == 'Approved' %}
+                        <span
+                            style="background: #fef08a; color: #854d0e; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Approved</span>
+                        {% elif booking.status == 'Pending Approval' or booking.status == 'Pending' %}
+                        <span
+                            style="background: #ffedd5; color: #c2410c; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Pending
+                            Approval</span>
+                        {% elif booking.status == 'Rejected' %}
+                        <span
+                            style="background: #fee2e2; color: #991b1b; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Rejected</span>
+                        {% elif booking.status == 'Evicted' %}
+                        <span
+                            style="background: #000000; color: #ffffff; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Evicted</span>
+                        {% else %}
+                        <span
+                            style="background: #f1f5f9; color: #64748b; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">{{
+                            booking.status }}</span>
+                        {% endif %}
+                        
+                        {% if booking.status == 'Evicted' and booking.eviction_reason %}
+                        <div style="font-size: 0.8rem; color: #dc2626; margin-top: 0.5rem; max-width: 200px;">
+                            <strong>Reason:</strong> {{ booking.eviction_reason }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.status == 'Confirmed' or booking.status == 'Evicted' %}
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- Forms Downloads -->
+                            <a href="{% url 'download_receipt' booking.id %}" target="_blank" class="btn btn-outline"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem; border-color: #0ea5e9; color: #0ea5e9;">📑 Fee Receipt</a>
+                            <a href="{% url 'download_admission_form' booking.id %}" target="_blank" class="btn btn-outline"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem;">📄 Admission Form</a>
+                            <a href="{% url 'download_consent_form' booking.id %}" target="_blank" class="btn btn-outline"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem;">🤝 Consent Form</a>
+                                
+                            {% if booking.status == 'Confirmed' %}
+                            <a href="{% url 'room_details' booking.id %}" class="btn btn-primary"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem;">View Room & Flatmates</a>
+                            <a href="{% url 'schedule_meeting' booking.id %}" class="btn btn-outline"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem; text-align: center;">Schedule Visit</a>
+                            <a href="{% url 'raise_issue' booking.id %}" class="btn btn-outline"
+                                style="padding: 0.4rem 1rem; font-size: 0.8rem; color: #dc2626; border-color: #dc2626; text-align: center;">Raise
+                                Issue</a>
+                            {% endif %}
+                        </div>
+                        {% elif booking.status == 'Approved' or booking.payment_status == 'Partial' %}
+                        <a href="{% url 'make_payment' booking.id %}" class="btn btn-primary"
+                            style="padding: 0.4rem 1rem; font-size: 0.8rem;">Pay Installment</a>
+                        {% else %}
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card text-center">
+        <h3 style="margin-bottom: 0.5rem;">No Bookings Found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">You haven't booked any hostels yet.</p>
+        <a href="{% url 'homepage' %}" class="btn btn-primary">Browse Hostels</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

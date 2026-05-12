@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admission Form - Booking #{{ booking.id }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 20px; }
+        .document-container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #cbd5e1; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #0ea5e9; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { margin: 0; color: #0f172a; font-size: 24px; text-transform: uppercase; }
+        .title { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 30px; letter-spacing: 1px; }
+        .info-group { margin-bottom: 20px; }
+        .info-row { display: flex; border-bottom: 1px dashed #cbd5e1; padding: 10px 0; }
+        .info-label { width: 35%; font-weight: 600; color: #475569; font-size: 14px; }
+        .info-value { width: 65%; font-size: 14px; }
+        .footer-sig { display: flex; justify-content: space-between; margin-top: 60px; }
+        .signature { border-top: 1px solid #334155; width: 40%; text-align: center; padding-top: 10px; font-size: 14px; }
+        @media print {
+            body { background: white; }
+            .document-container { box-shadow: none; border: none; padding: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div style="text-align: right; margin-bottom: 20px;" class="no-print">
+        <button onclick="window.print()" style="background: #0ea5e9; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Print Form</button>
+    </div>
+
+    <div class="document-container">
+        <div class="header">
+            <h1>{{ booking.hostel.name }}</h1>
+            <p style="margin: 5px 0 0; color: #64748b;">{{ booking.hostel.address }}</p>
+        </div>
+
+        <div class="title">TENANT ADMISSION FORM</div>
+
+        {% if admission_form %}
+        <div class="info-group">
+            <h3 style="color: #0ea5e9; border-bottom: 1px solid #e0f2fe; padding-bottom: 5px;">Personal Details</h3>
+            <div class="info-row"><div class="info-label">Full Name:</div><div class="info-value">{{ admission_form.booking.user.username }}</div></div>
+            <div class="info-row"><div class="info-label">Date of Birth:</div><div class="info-value">{{ admission_form.dob }}</div></div>
+            <div class="info-row"><div class="info-label">Mobile Number:</div><div class="info-value">{{ admission_form.mobile_no }}</div></div>
+            <div class="info-row"><div class="info-label">Email ID:</div><div class="info-value">{{ admission_form.booking.user.email }}</div></div>
+            <div class="info-row"><div class="info-label">Aadhar No:</div><div class="info-value">{{ admission_form.aadhar_no }}</div></div>
+        </div>
+
+        <div class="info-group">
+            <h3 style="color: #0ea5e9; border-bottom: 1px solid #e0f2fe; padding-bottom: 5px;">Parent & Address Details</h3>
+            <div class="info-row"><div class="info-label">Parent/Guardian Name:</div><div class="info-value">{{ admission_form.parent_name }}</div></div>
+            <div class="info-row"><div class="info-label">Parent Mobile:</div><div class="info-value">{{ admission_form.parent_mobile }}</div></div>
+            <div class="info-row"><div class="info-label">Permanent Address:</div><div class="info-value">{{ admission_form.permanent_address }}</div></div>
+        </div>
+
+        <div class="info-group">
+            <h3 style="color: #0ea5e9; border-bottom: 1px solid #e0f2fe; padding-bottom: 5px;">Academic / Occupation</h3>
+            <div class="info-row"><div class="info-label">College / Company:</div><div class="info-value">{{ admission_form.college_company }}</div></div>
+            <div class="info-row"><div class="info-label">PG Name:</div><div class="info-value">{{ admission_form.pg_name }}</div></div>
+            <div class="info-row"><div class="info-label">Date of Joining:</div><div class="info-value">{{ booking.check_in_date }}</div></div>
+            <div class="info-row"><div class="info-label">Room Allotted:</div><div class="info-value">Room {{ booking.room.room_number }} (Floor {{ booking.room.floor }})</div></div>
+        </div>
+        {% else %}
+        <div style="text-align: center; color: #dc2626; padding: 40px;">
+            Admission form details not found.
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 40px; font-size: 13px; color: #64748b; line-height: 1.5;">
+            <strong>Declaration:</strong> I hereby declare that all the information provided above is true and correct to the best of my knowledge. I have read and understood the rules and regulations of the hostel and agree to abide by them.
+        </div>
+
+        <div class="footer-sig">
+            <div class="signature">Tenant Signature<br><span style="color: #94a3b8; font-size: 11px;">(Sign above line)</span></div>
+            <div class="signature">Hostel Warden / Owner Signature<br><span style="color: #94a3b8; font-size: 11px;">(Sign above line)</span></div>
+        </div>
+    </div>
+</body>
+</html>

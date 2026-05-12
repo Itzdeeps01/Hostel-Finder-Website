@@ -1,0 +1,94 @@
+{% extends 'ownerindex.html' %}
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1><i class="fas fa-wallet" style="color: var(--primary);"></i> Transactions</h1>
+    <p>View and manage all payment transactions across your hostels.</p>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <form method="GET" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem;">Filter by Status</label>
+            <select name="status" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; outline: none;">
+                <option value="">All Statuses</option>
+                <option value="Success" {% if request.GET.status == 'Success' %}selected{% endif %}>Success</option>
+                <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Failed" {% if request.GET.status == 'Failed' %}selected{% endif %}>Failed</option>
+            </select>
+        </div>
+        <div style="flex: 1; min-width: 200px;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem;">Filter by Date</label>
+            <input type="date" name="date" value="{{ request.GET.date }}" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; outline: none;">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary" style="padding: 0.8rem 1.5rem;">
+                <i class="fas fa-filter"></i> Apply Filters
+            </button>
+            <a href="{% url 'owner_transactions' %}" class="btn log-btn" style="padding: 0.8rem 1.5rem; display: inline-block; text-decoration: none; text-align: center; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--text-muted); font-weight: 600;">
+                Clear
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="overflow-x: auto;">
+    <table class="styled-table" style="width: 100%; border-collapse: collapse; min-width: 800px;">
+        <thead>
+            <tr>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Transaction ID</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Date</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Hostel</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Tenant</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Amount</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Mode</th>
+                <th style="padding: 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-muted);">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;">
+                    <div style="font-family: monospace; font-size: 0.9rem; font-weight: 600;">#{{ payment.transaction_id }}</div>
+                </td>
+                <td style="padding: 1rem;">
+                    {{ payment.date|date:"M d, Y" }}
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ payment.date|time:"H:i A" }}</div>
+                </td>
+                <td style="padding: 1rem; font-weight: 500;">
+                    {{ payment.booking.hostel.name }}
+                    {% if payment.booking.room %}
+                    <div style="font-size: 0.8rem; color: var(--primary);">Room {{ payment.booking.room.room_number }}</div>
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem;">
+                    {{ payment.booking.user.username }}
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ payment.booking.user.email }}</div>
+                </td>
+                <td style="padding: 1rem; font-weight: 700; color: var(--primary);">₹{{ payment.amount }}</td>
+                <td style="padding: 1rem;">
+                    <span style="background: #f1f5f9; color: #475569; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">{{ payment.payment_mode }}</span>
+                </td>
+                <td style="padding: 1rem;">
+                    {% if payment.status == 'Success' %}
+                    <span style="background: #dcfce7; color: #166534; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Success</span>
+                    {% elif payment.status == 'Failed' %}
+                    <span style="background: #fee2e2; color: #991b1b; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">Failed</span>
+                    {% else %}
+                    <span style="background: #fef08a; color: #854d0e; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">{{ payment.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                    No transactions found matching the given criteria.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

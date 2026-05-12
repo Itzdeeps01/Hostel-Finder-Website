@@ -1,0 +1,660 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 1200px; margin: 40px auto; padding: 20px;">
+
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: #1e293b;">Confirm Booking</h2>
+        <p style="color: #64748b;">Complete your reservation for <span style="color: #0ea5e9; font-weight: 700;">{{
+                hostel.name }}</span></p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 2rem; align-items: start;">
+
+        <!-- Left: Form -->
+        <div
+            style="background: white; padding: 2rem; border-radius: 24px; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);">
+            {% if error %}
+            <div
+                style="background: #fee2e2; color: #b91c1c; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                ⚠️ {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" id="bookingForm" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <h4
+                    style="margin-top: 0; color: #0ea5e9; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    Booking Dates</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div>
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #334155;">Check-in
+                            Date</label>
+                        <input type="date" id="check_in" name="check_in" required
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 12px; outline: none;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #334155;">Check-out
+                            Date</label>
+                        <input type="date" id="check_out" name="check_out" required
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 12px; outline: none;">
+                    </div>
+                </div>
+
+                <!-- Room Selection Styling -->
+                <style>
+                    .room-selection-container {
+                        margin-bottom: 2.5rem;
+                    }
+
+                    .room-section-title {
+                        margin-top: 0;
+                        color: #0f172a;
+                        font-size: 1.25rem;
+                        font-weight: 700;
+                        margin-bottom: 1.5rem;
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                    }
+
+                    .room-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                        gap: 1.25rem;
+                    }
+
+                    .room-card {
+                        background: #ffffff;
+                        border: 2px solid #e2e8f0;
+                        border-radius: 16px;
+                        padding: 1.25rem;
+                        cursor: pointer;
+                        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+                        position: relative;
+                        overflow: hidden;
+                    }
+
+                    .room-card:hover {
+                        border-color: #cbd5e1;
+                        transform: translateY(-2px);
+                        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+                    }
+
+                    .room-card.selected {
+                        border-color: #0ea5e9;
+                        background: #f0f9ff;
+                        box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.15);
+                    }
+
+                    .room-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 0.75rem;
+                    }
+
+                    .room-title {
+                        color: #0f172a;
+                        font-size: 1.15rem;
+                        font-weight: 700;
+                    }
+
+                    .room-badge {
+                        background: #e0f2fe;
+                        color: #0369a1;
+                        padding: 0.25rem 0.6rem;
+                        border-radius: 999px;
+                        font-size: 0.75rem;
+                        font-weight: 600;
+                        white-space: nowrap;
+                    }
+
+                    .room-selected .room-badge {
+                        background: #0ea5e9;
+                        color: #ffffff;
+                    }
+
+                    .room-details {
+                        font-size: 0.9rem;
+                        color: #64748b;
+                        margin-bottom: 1rem;
+                        display: flex;
+                        align-items: center;
+                        gap: 0.4rem;
+                    }
+
+                    .room-footer {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        border-top: 1px solid #f1f5f9;
+                        padding-top: 1rem;
+                    }
+
+                    .room-price {
+                        font-weight: 700;
+                        color: #0f172a;
+                        font-size: 1.1rem;
+                    }
+
+                    .room-price span {
+                        font-size: 0.8rem;
+                        color: #94a3b8;
+                        font-weight: 500;
+                    }
+
+                    .room-availability {
+                        font-size: 0.85rem;
+                        color: #059669;
+                        font-weight: 600;
+                        background: #d1fae5;
+                        padding: 0.2rem 0.5rem;
+                        border-radius: 6px;
+                    }
+
+                    .room-availability.low {
+                        color: #b45309;
+                        background: #fef3c7;
+                    }
+
+                    .check-icon {
+                        display: none;
+                        position: absolute;
+                        top: -12px;
+                        right: -12px;
+                        background: #0ea5e9;
+                        color: white;
+                        border-radius: 50%;
+                        width: 28px;
+                        height: 28px;
+                        text-align: center;
+                        line-height: 28px;
+                        font-size: 14px;
+                        font-weight: bold;
+                        box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.3);
+                    }
+
+                    .room-card.selected .check-icon {
+                        display: block;
+                        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+                    }
+
+                    @keyframes popIn {
+                        0% {
+                            transform: scale(0);
+                        }
+
+                        100% {
+                            transform: scale(1) translate(-6px, 6px);
+                        }
+                    }
+                </style>
+
+                <div class="room-selection-container">
+                    <h4 class="room-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            style="color: #0ea5e9;">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        Choose Your Room
+                    </h4>
+
+                    <input type="hidden" name="selected_room" id="selected_room" value="" required>
+
+                    {% if available_rooms %}
+                    <div class="room-grid" id="roomGrid">
+                        {% for item in available_rooms %}
+                        <div class="room-card" data-room-id="{{ item.room.id }}" data-price="{{ item.room.price }}">
+
+                            <div class="room-header">
+                                <div class="room-title">Room {{ item.room.room_number }}</div>
+                                <div class="room-badge">{{ item.room.get_room_type_display }}</div>
+                            </div>
+
+                            <div class="room-details">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                {{ item.room.floor }}
+                            </div>
+
+                            <div class="room-footer">
+                                <div class="room-price">₹{{ item.room.price }}<span>/mo</span></div>
+                                <div class="room-availability {% if item.available <= 1 %}low{% endif %}">
+                                    {{ item.available }}/{{ item.room.capacity }} Beds
+                                </div>
+                            </div>
+
+                            <!-- Selection indicator -->
+                            <div class="check-icon">✓</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div
+                        style="background: #fef2f2; color: red; padding: 2rem; border-radius: 16px; border: 2px dashed red; text-align: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            style="margin: 0 auto 1rem; opacity: 0.8;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <strong style="display: block; font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; text-transform: uppercase;">No rooms available in the hostel</strong>
+                        Please check back later or explore other verified hostels.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h4
+                    style="margin-top: 2rem; color: #0ea5e9; margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    PG Admission Form</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <!-- Personal Details -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <h5 style="margin-top: 0; color: #334155; margin-bottom: 1rem;">Personal Details</h5>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Full
+                                Name</label>
+                            <input type="text" name="name" required
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <label
+                                    style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Date
+                                    of Birth</label>
+                                <input type="date" name="dob" required
+                                    style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Mobile
+                                    No</label>
+                                <input type="text" name="mobile_no" required
+                                    style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label
+                                    style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Email
+                                    ID</label>
+                                <input type="email" name="email_id" required
+                                    style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Aadhar
+                                    No</label>
+                                <input type="text" name="aadhar_no" required
+                                    style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parents & Address -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <h5 style="margin-top: 0; color: #334155; margin-bottom: 1rem;">Parents & Address</h5>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Parent
+                                Full Name</label>
+                            <input type="text" name="parent_name" required
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Parent
+                                Mobile No</label>
+                            <input type="text" name="parent_mobile" required
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                        </div>
+                        <div>
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Permanent
+                                Address</label>
+                            <textarea name="permanent_address" required rows="2"
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; resize: none;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Education / Working Details -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <h5 style="margin-top: 0; color: #334155; margin-bottom: 1rem;">Education / Work Details</h5>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">PG
+                                Name</label>
+                            <input type="text" name="pg_name" value="{{ hostel.name }}" readonly
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #e2e8f0; color: #64748b;">
+                        </div>
+                        <div>
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">College
+                                / Company Name & Address</label>
+                            <input type="text" name="college_company" placeholder="E.g., ABC College, Main St" required
+                                style="width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px;">
+                        </div>
+                    </div>
+
+                    <!-- Upload Documents -->
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+                        <h5 style="margin-top: 0; color: #334155; margin-bottom: 1rem;">Upload Documents</h5>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Passport
+                                Size Photo</label>
+                            <input type="file" name="passport_image" accept="image/*" required
+                                style="width: 100%; padding: 0.5rem; font-size: 0.85rem;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Aadhar/PAN/DL
+                                (ID Proof)</label>
+                            <input type="file" name="id_proof" accept=".png,.jpg,.jpeg,.pdf" required
+                                style="width: 100%; padding: 0.5rem; font-size: 0.85rem;">
+                        </div>
+                        <div>
+                            <label
+                                style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: #475569;">Work
+                                / College ID Proof</label>
+                            <input type="file" name="work_id" accept=".png,.jpg,.jpeg,.pdf" required
+                                style="width: 100%; padding: 0.5rem; font-size: 0.85rem;">
+                        </div>
+                    </div>
+                </div>
+
+                {% if hostel.mess and hostel.mess.is_active %}
+                <h4 style="margin-top: 2rem; color: #0ea5e9; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    Mess Integration</h4>
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #334155;">Food Service Plan</label>
+                    <select name="mess_plan" id="mess_plan" required onchange="calculatePrice()"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; background: white;">
+                        <option value="None">No Mess (or Pay Daily to Caterer)</option>
+                        <option value="Monthly" data-monthly-price="{{ hostel.mess.monthly_price }}">Monthly Mess Plan (+₹{{ hostel.mess.monthly_price }}/mo)</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <h4
+                    style="margin-top: 2rem; color: #0ea5e9; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    Payment Plan</h4>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #334155;">Select Plan</label>
+                    <select name="payment_plan" id="payment_plan" required onchange="calculatePrice()"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; background: white;">
+                        <option value="Full">Full Payment (Regular Price)</option>
+                        <option value="6-Months">6-Month Installment (+5% Interest)</option>
+                        <option value="3-Months">3-Month Installment (+10% Interest)</option>
+                        <option value="Monthly">Monthly Installments (+12% Interest)</option>
+                    </select>
+                </div>
+
+                <h4
+                    style="margin-top: 2rem; color: #0ea5e9; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    Discounts</h4>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: #334155;">Referral
+                        Code</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="referral_code" name="referral_code"
+                            placeholder="Enter code (e.g. WELCOME500)"
+                            style="flex: 1; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 12px; outline: none;">
+                        <button type="button" id="applyCodeBtn" class="btn btn-outline"
+                            style="border-radius: 12px; padding: 0 1.5rem;">Apply</button>
+                    </div>
+                    <p id="codeMessage" style="font-size: 0.85rem; margin-top: 0.4rem; display: none;"></p>
+                </div>
+
+                <div
+                    style="background: #f0f9ff; border: 1px dashed #0ea5e9; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 0.8rem; align-items: flex-start;">
+                        <span style="font-size: 1.2rem;">💡</span>
+                        <div>
+                            <strong style="color: #0284c7; display: block; margin-bottom: 0.2rem;">Long Stay
+                                Offer</strong>
+                            <p style="font-size: 0.85rem; color: #334155; margin: 0; line-height: 1.4;">
+                                Book for <span style="font-weight: 700;">6 months (180 days)</span> or more and get
+                                <span
+                                    style="background: #fbbf24; padding: 0 4px; border-radius: 4px; font-weight: 700; color: #78350f;">20%
+                                    OFF</span> instantly!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; padding: 1rem; font-size: 1rem; border-radius: 16px;">
+                    Submit Application
+                </button>
+            </form>
+        </div>
+
+        <!-- Right: Summary -->
+        <div style="background: #f8fafc; padding: 2rem; border-radius: 24px; border: 1px solid #e2e8f0;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #0f172a;">Price Details</h3>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.95rem;">
+                <span style="color: #64748b;">Selected Room Rent (Mo)</span>
+                <span style="font-weight: 600;" id="basePriceDisplay">₹0</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.95rem;">
+                <span style="color: #64748b;">Duration</span>
+                <span style="font-weight: 600;" id="durationDisplay">0 days</span>
+            </div>
+
+            <div style="border-top: 1px dashed #cbd5e1; margin: 1rem 0;"></div>
+
+            <div id="messCostRow" style="display: none; justify-content: space-between; margin-bottom: 1rem; font-size: 0.95rem; color: #f59e0b;">
+                <span id="messCostLabel">Mess Charges (<span id="messMonths">0</span> mo)</span>
+                <span style="font-weight: 600;" id="messCostDisplay">+₹0</span>
+            </div>
+
+            <div style="border-top: 1px dashed #cbd5e1; margin: 1rem 0;"></div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem;">
+                <span style="color: #64748b;">Total Amount</span>
+                <span style="font-weight: 600;" id="totalAmount">₹0</span>
+            </div>
+
+            <div id="longStayRow"
+                style="display: none; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; color: #16a34a;">
+                <span>Long Stay Discount (20%)</span>
+                <span style="font-weight: 700;" id="longStayDiscount">-₹0</span>
+            </div>
+
+            <div id="referralRow"
+                style="display: none; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; color: #16a34a;">
+                <span>Referral Discount</span>
+                <span style="font-weight: 700;" id="referralDiscount">-₹0</span>
+            </div>
+
+            <div id="planPremiumRow"
+                style="display: none; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; color: #dc2626;">
+                <span id="planPremiumLabel">Installment Premium</span>
+                <span style="font-weight: 700;" id="planPremiumAmount">+₹0</span>
+            </div>
+
+            <div style="border-top: 2px solid #e2e8f0; margin: 1rem 0;"></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 700; color: #0f172a;">Final Amount</span>
+                <span style="font-size: 1.5rem; font-weight: 800; color: #0f172a;" id="finalAmount">₹0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Price defaults to 0 until a room is selected
+    let selectedRoomPrice = 0;
+    let referralDiscountValue = 0;
+
+    const checkInInput = document.getElementById('check_in');
+    const checkOutInput = document.getElementById('check_out');
+    const referralInput = document.getElementById('referral_code');
+    const applyCodeBtn = document.getElementById('applyCodeBtn');
+    const codeMessage = document.getElementById('codeMessage');
+    const selectedRoomInput = document.getElementById('selected_room');
+
+    // Handle Room Selection
+    const roomCards = document.querySelectorAll('.room-card');
+    roomCards.forEach(card => {
+        card.addEventListener('click', function () {
+            // Unselect all
+            roomCards.forEach(c => {
+                c.classList.remove('selected');
+            });
+
+            // Select this one
+            this.classList.add('selected');
+
+            // Update values
+            selectedRoomInput.value = this.getAttribute('data-room-id');
+            selectedRoomPrice = Number(this.getAttribute('data-price'));
+
+            document.getElementById('basePriceDisplay').innerText = "₹" + selectedRoomPrice;
+
+            calculatePrice();
+        });
+    });
+
+    function calculatePrice() {
+        const d1 = new Date(checkInInput.value);
+        const d2 = new Date(checkOutInput.value);
+
+        if (d1 && d2 && d2 > d1 && selectedRoomPrice > 0) {
+            const diffTime = Math.abs(d2 - d1);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            document.getElementById('durationDisplay').innerText = diffDays + " days";
+
+            // Calculate raw total (Selected Room Rent / 30 * days)
+            let roomTotal = Math.round((selectedRoomPrice / 30) * diffDays);
+            let total = roomTotal;
+            
+            // Add Mess Charges
+            const messPlanSelect = document.getElementById('mess_plan');
+            if (messPlanSelect && messPlanSelect.value === 'Monthly') {
+                const messMonthlyPrice = Number(messPlanSelect.options[messPlanSelect.selectedIndex].getAttribute('data-monthly-price'));
+                const months = Math.max(1, Math.round(diffDays / 30));
+                const messCost = messMonthlyPrice * months;
+                total += messCost;
+                
+                document.getElementById('messCostRow').style.display = 'flex';
+                document.getElementById('messMonths').innerText = months;
+                document.getElementById('messCostDisplay').innerText = "+₹" + messCost;
+            } else if (document.getElementById('messCostRow')) {
+                document.getElementById('messCostRow').style.display = 'none';
+            }
+
+            document.getElementById('totalAmount').innerText = "₹" + total;
+
+            let final = total;
+
+            // 1. Long Stay Discount
+            if (diffDays >= 180) {
+                const lsDiscount = Math.round(total * 0.20);
+                final -= lsDiscount;
+                document.getElementById('longStayRow').style.display = 'flex';
+                document.getElementById('longStayDiscount').innerText = "-₹" + lsDiscount;
+            } else {
+                document.getElementById('longStayRow').style.display = 'none';
+            }
+
+            // 2. Referral Discount (Flat or Percentage based on logic)
+            // Logic: applied on the CURRENT final amount (post long-stay) or base? Use base for simplicity or standard practice.
+            // Let's apply on total for now, capping at final.
+            if (referralDiscountValue > 0) {
+                document.getElementById('referralRow').style.display = 'flex';
+                document.getElementById('referralDiscount').innerText = "-₹" + referralDiscountValue;
+                final -= referralDiscountValue;
+            } else {
+                document.getElementById('referralRow').style.display = 'none';
+            }
+
+            if (final < 0) final = 0;
+
+            // 3. Installment Plan Premium
+            const plan = document.getElementById('payment_plan').value;
+            let premiumAmount = 0;
+            if (plan === '6-Months') { premiumAmount = Math.round(final * 0.05); }
+            else if (plan === '3-Months') { premiumAmount = Math.round(final * 0.10); }
+            else if (plan === 'Monthly') { premiumAmount = Math.round(final * 0.12); }
+
+            if (premiumAmount > 0) {
+                document.getElementById('planPremiumRow').style.display = 'flex';
+                document.getElementById('planPremiumLabel').innerText = plan + " Premium";
+                document.getElementById('planPremiumAmount').innerText = "+₹" + premiumAmount;
+                final += premiumAmount;
+            } else {
+                document.getElementById('planPremiumRow').style.display = 'none';
+            }
+
+            document.getElementById('finalAmount').innerText = "₹" + final;
+            document.getElementById('finalAmount').style.color = (final < total) ? "#16a34a" : "#0f172a";
+
+        } else {
+            resetSummary();
+        }
+    }
+
+    function resetSummary() {
+        document.getElementById('durationDisplay').innerText = "0 days";
+        document.getElementById('totalAmount').innerText = "₹0";
+        document.getElementById('finalAmount').innerText = "₹0";
+        document.getElementById('longStayRow').style.display = 'none';
+        document.getElementById('planPremiumRow').style.display = 'none';
+        if (document.getElementById('messCostRow')) {
+            document.getElementById('messCostRow').style.display = 'none';
+        }
+    }
+
+    applyCodeBtn.addEventListener('click', function () {
+        const code = referralInput.value.trim().toUpperCase();
+        codeMessage.style.display = 'block';
+
+        if (code === 'WELCOME500') {
+            referralDiscountValue = 500;
+            codeMessage.innerText = "Success! ₹500 discount applied.";
+            codeMessage.style.color = "#16a34a";
+        } else if (code === 'INVITE10') {
+            // For percentage, we need the total. We'll set a flag or just handle it in calc.
+            // Simplification: Assume fixed amount or re-calc inside.
+            // Let's make INVITE10 a standard ₹200 for now to keep client logic simple without state mess, 
+            // OR better: trigger calculatePrice() to update.
+            // We'll treat it as flat ₹1000 per index page? "EARN ₹1000". That might be for the referrer.
+            // Let's give the user ₹200 off.
+            referralDiscountValue = 200;
+            codeMessage.innerText = "Success! Promo applied.";
+            codeMessage.style.color = "#16a34a";
+        } else {
+            referralDiscountValue = 0;
+            codeMessage.innerText = "Invalid referral code.";
+            codeMessage.style.color = "#dc2626";
+        }
+        calculatePrice();
+    });
+
+    checkInInput.addEventListener('change', calculatePrice);
+    checkOutInput.addEventListener('change', calculatePrice);
+</script>
+{% endblock %}

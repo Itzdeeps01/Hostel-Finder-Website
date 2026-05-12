@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 4rem;">
+    <div class="card" style="text-align: center; padding: 3rem;">
+
+        <!-- Large Avatar -->
+        <div
+            style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), #3b82f6); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 700; margin: 0 auto 1.5rem; box-shadow: var(--shadow-soft);">
+            {{ current_user.username|slice:":1"|upper }}
+        </div>
+
+        <h2 style="margin-bottom: 0.5rem; color: var(--text-main);">{{ current_user.username }}</h2>
+        <span class="tag-pill" style="margin-bottom: 2rem; display: inline-block;">User Profile</span>
+
+        <div
+            style="text-align: left; background: #f8fafc; padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+            <div style="margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                <label
+                    style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">Email
+                    Address</label>
+                <div style="font-size: 1.1rem; font-weight: 500;">{{ current_user.email }}</div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label
+                    style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">Member
+                    Since</label>
+                <div style="font-size: 1.1rem; font-weight: 500;">Today</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <a href="{% url 'my_bookings' %}" class="btn btn-primary" style="width: 100%;">My Bookings</a>
+            <a href="{% url 'logout' %}" class="btn btn-outline"
+                style="width: 100%; margin-top: 1rem; border-color: #ef4444; color: #ef4444;">Logout</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

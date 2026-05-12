@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 40px auto; padding: 20px;">
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.8rem; font-weight: 600;">Schedule a Visit</h2>
+        <p style="color: var(--text-muted);">Book a time to visit {{ booking.hostel.name }} and meet the owner.</p>
+    </div>
+
+    <div class="card" style="padding: 2rem; background: white; border-radius: 16px; border: 1px solid #e2e8f0;">
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Preferred Date &
+                    Time</label>
+                <input type="datetime-local" name="date_time" required
+                    style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Purpose of
+                    Visit</label>
+                <select name="purpose" required
+                    style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 12px; outline: none;">
+                    <option value="General Visit">General Visit</option>
+                    <option value="Room Inspection">Room Inspection</option>
+                    <option value="Meet Flatmates">Meet Flatmates</option>
+                    <option value="Formalities & Paperwork">Formalities & Paperwork</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; padding: 1rem; border-radius: 12px; font-weight: 600;">Confirm Schedule</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 1rem; text-align: center;">
+        <a href="{% url 'my_bookings' %}" style="color: #64748b; text-decoration: underline; font-size: 0.9rem;">Back to
+            Bookings</a>
+    </div>
+</div>
+{% endblock %}

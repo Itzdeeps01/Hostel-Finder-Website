@@ -1,0 +1,97 @@
+{% extends 'ownerindex.html' %}
+{% block content %}
+
+<style>
+    /* PAGE TITLE */
+    .page-title {
+        text-align: center;
+        font-size: 28px;
+        color: #506d89;
+        margin: 20px 0 30px;
+    }
+
+    /* TABLE CONTAINER */
+    .table-wrapper {
+        width: 90%;
+        max-width: 900px;
+        margin: auto;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+    }
+
+    /* TABLE */
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+    }
+
+    /* HEADER */
+    .users-table thead {
+        background: #506d89;
+        color: #ffffff;
+    }
+
+    .users-table th {
+        padding: 14px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    /* ROWS */
+    .users-table td {
+        padding: 13px 14px;
+        border-bottom: 1px solid #eef2f6;
+        color: #333;
+    }
+
+    .users-table tbody tr:hover {
+        background: #f2f6fa;
+    }
+
+    /* EMPTY STATE */
+    .empty-row td {
+        text-align: center;
+        padding: 20px;
+        color: #777;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+
+        .users-table th,
+        .users-table td {
+            font-size: 14px;
+            padding: 10px;
+        }
+    }
+</style>
+
+<h2 class="page-title">Users</h2>
+
+<div class="table-wrapper">
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+            </tr>
+            {% empty %}
+            <tr class="empty-row">
+                <td colspan="2">No users found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

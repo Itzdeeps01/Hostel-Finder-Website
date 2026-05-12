@@ -1,0 +1,177 @@
+{% extends 'ownerindex.html' %}
+{% block content %}
+<div class="card">
+    <h2 style="color: var(--primary-dark); margin-bottom: 20px;">Mess Management</h2>
+    
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% else %}
+    
+    <div style="display: flex; gap: 20px; align-items: start;">
+        
+        <!-- MESS CONFIGURATION -->
+        <div style="flex: 1; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-bottom: 15px;">Configuration</h3>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="update_settings" value="1">
+                
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: 600;">Mess Active Status</label><br>
+                    <input type="checkbox" name="is_active" {% if mess.is_active %}checked{% endif %}> Enable Mess for {{ selected_hostel.name }}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div>
+                        <label>Daily Price (₹)</label>
+                        <input type="number" name="daily_price" value="{{ mess.daily_price }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                    </div>
+                    <div>
+                        <label>Monthly Price (₹)</label>
+                        <input type="number" name="monthly_price" value="{{ mess.monthly_price }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div>
+                        <label>Breakfast Time</label>
+                        <input type="text" name="breakfast_time" value="{{ mess.breakfast_time }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                    </div>
+                    <div>
+                        <label>Lunch Time</label>
+                        <input type="text" name="lunch_time" value="{{ mess.lunch_time }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                    </div>
+                    <div>
+                        <label>Dinner Time</label>
+                        <input type="text" name="dinner_time" value="{{ mess.dinner_time }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px; border-top: 1px solid #ccc; padding-top: 10px;">
+                    <label style="font-weight: 600;">Caterer Management</label><br>
+                    <input type="checkbox" name="managed_by_caterer" {% if mess.managed_by_caterer %}checked{% endif %}> Operated by 3rd Party Caterer<br><br>
+                    <label>Current Caterer Name (If applicable)</label>
+                    <input type="text" name="caterer_name" value="{{ mess.caterer_name|default:'' }}" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;">
+                </div>
+
+                <button type="submit" style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold;">Save Settings</button>
+            </form>
+        </div>
+
+        <!-- MENU MATRIX EDITOR -->
+        <div style="flex: 1; background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-bottom: 15px;">Update Mess Menu</h3>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="update_menu" value="1">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div>
+                        <label>Day of Week</label>
+                        <select name="day_of_week" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px;">
+                            <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Meal Type</label>
+                        <select name="meal_type" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px;">
+                            <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Food Type</label>
+                        <select name="food_type" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px;">
+                            <option>Veg</option><option>Non-Veg</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Food Items (Comma separated)</label>
+                    <textarea name="items" rows="3" class="form-control" style="width: 100%; padding: 8px; border-radius: 8px;"></textarea>
+                </div>
+                <button type="submit" style="background: #10b981; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold;">Publish Menu Item</button>
+            </form>
+        </div>
+    </div>
+    
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+    <div style="display: flex; gap: 20px;">
+        <!-- SUBSCRIBERS LIST -->
+        <div style="flex: 2;">
+            <h3>Active Subscribers ({{ active_subs.count }})</h3>
+            <p style="color: var(--text-muted);">Total Mess Revenue Captured: <strong>₹{{ revenue }}</strong></p>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem;">
+                <thead>
+                    <tr style="background: #f1f5f9; text-align: left;">
+                        <th style="padding: 10px;">User</th>
+                        <th style="padding: 10px;">Plan</th>
+                        <th style="padding: 10px;">Preference</th>
+                        <th style="padding: 10px;">Valid Till</th>
+                        <th style="padding: 10px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subscriptions %}
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px;">{{ sub.user.username }}</td>
+                        <td style="padding: 10px;">{{ sub.plan_type }}</td>
+                        <td style="padding: 10px;">{{ sub.food_preference }}</td>
+                        <td style="padding: 10px;">{{ sub.end_date|date:"d M Y" }}</td>
+                        <td style="padding: 10px;">
+                            {% if sub.status == 'Active' %}
+                            <span style="background:#dcfce7; color:#166534; padding:3px 8px; border-radius:12px; font-weight:bold;">{{ sub.status }}</span>
+                            {% else %}
+                            <span style="background:#fee2e2; color:#991b1b; padding:3px 8px; border-radius:12px; font-weight:bold;">{{ sub.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="padding: 10px; color: #666;">No active subscriptions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CATERER PROPOSALS -->
+        <div style="flex: 1;">
+            <h3>Caterer Proposals</h3>
+            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+                {% for prop in proposals %}
+                <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; background: {% if prop.status == 'Pending' %}#fff{% else %}#f8fafc{% endif %};">
+                    <div style="font-weight: bold; font-size: 1.1rem; color: var(--primary);">{{ prop.caterer_name }}</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">📞 {{ prop.caterer_contact }} | {{ prop.submitted_at|date:"d M, H:i" }}</div>
+                    <p style="font-size: 0.9rem; margin-bottom: 10px; font-style: italic;">"{{ prop.proposal_text }}"</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                        {% if prop.food_license %}
+                        <a href="{{ prop.food_license.url }}" target="_blank" style="font-size: 0.8rem; background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 4px; text-decoration: none;">📄 Food License</a>
+                        {% endif %}
+                        {% if prop.cleanliness_certificate %}
+                        <a href="{{ prop.cleanliness_certificate.url }}" target="_blank" style="font-size: 0.8rem; background: #fef3c7; color: #b45309; padding: 4px 8px; border-radius: 4px; text-decoration: none;">📄 Cleanliness Cert</a>
+                        {% endif %}
+                    </div>
+                    
+                    {% if prop.status == 'Pending' %}
+                    <form method="POST" style="display: flex; gap: 10px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="update_proposal" value="1">
+                        <input type="hidden" name="proposal_id" value="{{ prop.id }}">
+                        <button type="submit" name="action" value="Accept" style="flex: 1; background: #10b981; color: white; border: none; padding: 6px; border-radius: 6px; cursor: pointer;">Accept</button>
+                        <button type="submit" name="action" value="Reject" style="flex: 1; background: #ef4444; color: white; border: none; padding: 6px; border-radius: 6px; cursor: pointer;">Reject</button>
+                    </form>
+                    {% else %}
+                    <div style="text-align: center; font-weight: bold; color: {% if prop.status == 'Accepted' %}#10b981{% else %}#ef4444{% endif %};">
+                        {{ prop.status }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color: #666; font-size: 0.9rem;">No proposals received yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    {% endif %}
+</div>
+{% endblock %}

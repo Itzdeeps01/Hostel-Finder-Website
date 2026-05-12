@@ -1,0 +1,9 @@
+=== User Details ===
+User: vaishnavi, First: , Last: , Superuser: True
+
+=== Owner Details ===
+Owner 1: id=1, name=sahil, phone=9767823023, email=sahilnb20@gmail.com, password=pbkdf2_sha256$1200000$m9uCbG2rZbl82ffBYVqxGH$iun0mJcy7NLy1AWCDgi0B1AHa66kG4F34e1VTmJN60A=, 
+Owner 2: id=2, name=123, phone=123, email=sahil@gmail.com, password=pbkdf2_sha256$1200000$sHhd0HOUmh7TErRz90Wp1S$UwyEMvt23OFFGxYWpzj1GgfHwItSHeCwL6ekguXKfRM=, 
+Owner 3: id=3, name=deepakpayal, phone=7031112525, email=depayal@gmail.com, password=pbkdf2_sha256$1200000$ySSmB09hN4TWZQKKMDO8fi$a0bjn6nHkiScmnbupTi0aFZKUpQByAXntDjBqJcbV/0=, 
+Owner 4: id=4, name=pratik12, phone=8208386080, email=pratikjadhav010305@gmail.com, password=pbkdf2_sha256$1000000$eG9aVRWu6KzCZ2dhfqQVO4$FsxHrfAV0RoD0YoHxoNbvY0cAvzLa7W5n8kMDfXsdd4=, 
+Owner 5: id=5, name=Deepak dorle, phone=1478523695, email=deepakdorle@gmail.com, password=pbkdf2_sha256$1200000$UXzf15eR0BibwN4eMum2G0$xJx+Y4DZ4S016dsKvQ+05EE5OX+3fBXa7+4RLwVxuz4=, 

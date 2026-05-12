@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <!-- Payment Styling -->
+    <style>
+        .payment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            .payment-container {
+                flex-direction: row;
+            }
+        }
+
+        .payment-summary {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+            padding: 2.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .payment-details {
+            padding: 2.5rem;
+            flex: 1.5;
+            background: #f8fafc;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.2rem;
+        }
+
+        .summary-val {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .total-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-top: auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .payment-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #0ea5e9;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #0ea5e9;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .qr-container {
+            background: white;
+            padding: 1rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            max-width: 220px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-image {
+            width: 100%;
+            max-width: 180px;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .form-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .pay-btn {
+            background: #0ea5e9;
+            color: white;
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+        }
+
+        .pay-btn:hover {
+            background: #0284c7;
+        }
+    </style>
+
+    <div class="payment-container">
+        <!-- Left Side: Summary -->
+        <div class="payment-summary">
+            <h3 style="margin-top: 0; margin-bottom: 2rem; font-size: 1.5rem; font-weight: 700;">Checkout</h3>
+
+            <div>
+                <div class="summary-label">Paying For</div>
+                <div class="summary-val">{{ booking.hostel.name }}</div>
+
+                {% if booking.room %}
+                <div class="summary-label">Room / Flat</div>
+                <div class="summary-val">Room {{ booking.room.room_number }} ({{ booking.room.floor }})</div>
+                {% endif %}
+
+                <div class="summary-label">Tenant ID</div>
+                <div class="summary-val">{{ booking.user.email }}</div>
+            </div>
+
+            <div class="total-box">
+                <div style="font-size: 0.9rem; margin-bottom: 0.3rem;">Total Price: ₹{{ booking.total_price }}</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.3rem;">Amount Due: ₹{{ amount_due }}</div>
+                <hr style="border-color: rgba(255,255,255,0.2); margin: 0.5rem 0;">
+                <div style="font-size: 0.9rem; margin-bottom: 0.3rem;">Current Installment to Pay</div>
+                <div style="font-size: 2rem; font-weight: 800;">₹{{ payment_amount }}</div>
+            </div>
+        </div>
+
+        <!-- Right Side: Payment Methods -->
+        <div class="payment-details">
+            <div class="payment-tabs">
+                <button class="tab-btn active" onclick="switchTab('qr')">Scan QR</button>
+                <button class="tab-btn" onclick="switchTab('upi')">UPI ID</button>
+                <button class="tab-btn" onclick="switchTab('card')">Card / Netbanking</button>
+            </div>
+
+            <!-- SCAN QR TAB -->
+            <div id="tab-qr" class="tab-content active">
+                <div style="text-align: center; margin-bottom: 1.5rem; color: #475569;">
+                    Open any UPI app (GPay, PhonePe, Paytm) and scan this QR code to pay securely.
+                </div>
+
+                <div class="qr-container">
+                    <!-- Dynamic UPI QR Code Generation via API -->
+                    <!-- upi://pay?pa=YOUR_UPI_ID&pn=YOUR_NAME&am=AMOUNT&cu=INR -->
+                    <img class="qr-image"
+                        src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=deepakdorle007-1@oksbi%26pn=Deepak%20Dorle%26am={{ payment_amount }}%26cu=INR"
+                        alt="UPI QR Code">
+                    <div style="margin-top: 1rem; font-weight: 600; color: #0ea5e9; font-size: 0.9rem;">
+                        BHIM UPI
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="amount" value="{{ payment_amount }}">
+                    <input type="hidden" name="mode" value="UPI_QR">
+
+                    <div class="form-input-group">
+                        <label>Enter UTR / Transaction Reference No. (after paying)</label>
+                        <input type="text" name="transaction_id" class="custom-input" placeholder="e.g. 123456789012" required pattern="\d{12}" title="Please enter exactly 12 digits for your transaction ID" minlength="12" maxlength="12">
+                    </div>
+
+                    <button type="submit" class="pay-btn">I have completed the payment</button>
+                </form>
+            </div>
+
+            <!-- UPI ID TAB -->
+            <div id="tab-upi" class="tab-content">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="amount" value="{{ payment_amount }}">
+                    <input type="hidden" name="mode" value="UPI_ID">
+
+                    <div class="form-input-group">
+                        <label>Your UPI ID</label>
+                        <input type="text" class="custom-input" placeholder="e.g. username@ybl or 9876543210@paytm"
+                            required>
+                    </div>
+
+                    <div
+                        style="color: #64748b; font-size: 0.9rem; margin-bottom: 2rem; background: #fffbeb; padding: 1rem; border-radius: 8px; border: 1px solid #fde68a;">
+                        We will send a payment request to your UPI app. Please approve the payment of <strong>₹{{
+                            payment_amount }}</strong> within 5 minutes.
+                    </div>
+
+                    <button type="submit" class="pay-btn">Send Payment Request</button>
+                </form>
+            </div>
+
+            <!-- CARD TAB -->
+            <div id="tab-card" class="tab-content">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="amount" value="{{ payment_amount }}">
+                    <input type="hidden" name="mode" value="Card">
+
+                    <div class="form-input-group">
+                        <label>Card Number</label>
+                        <input type="text" class="custom-input" placeholder="XXXX XXXX XXXX XXXX" required>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="form-input-group" style="flex: 1;">
+                            <label>Expiry</label>
+                            <input type="text" class="custom-input" placeholder="MM/YY" required>
+                        </div>
+                        <div class="form-input-group" style="flex: 1;">
+                            <label>CVV</label>
+                            <input type="password" class="custom-input" placeholder="123" required>
+                        </div>
+                    </div>
+
+                    <div class="form-input-group">
+                        <label>Name on Card</label>
+                        <input type="text" class="custom-input" placeholder="John Doe" required>
+                    </div>
+
+                    <button type="submit" class="pay-btn">Pay ₹{{ payment_amount }}</button>
+                </form>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="{% url 'my_bookings' %}"
+                    style="font-size: 0.9rem; color: #64748b; text-decoration: none; font-weight: 500;">
+                    ← Cancel and return to bookings
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            // Remove active classes
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Add active to selected
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+    </script>
+</div>
+{% endblock %}

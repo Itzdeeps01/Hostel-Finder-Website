@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<main style="min-height:85vh; width: 100%; display:flex; align-items:center; justify-content:center; position: relative;">
+
+    <div class="auth-card" data-aos="zoom-in" data-aos-duration="800" style="max-width: 550px; padding: 3rem 4rem;">
+
+        <h2 class="auth-title">Login Form</h2>
+
+        <div class="auth-toggle">
+            <span class="toggle-btn active">Login</span>
+            <a href="/signup" class="toggle-btn">Signup</a>
+        </div>
+
+        <form class="auth-form" method="POST">
+            {% csrf_token %}
+
+            <input type="email" name="email" placeholder="Email address" required>
+
+            <input type="password" name="password" placeholder="Password" required>
+
+            <div class="auth-extra">
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login
+            </button>
+
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; line-height: 1.8; color: #475569;">
+            <div>Not a member? <a href="/signup" style="color: #4f46e5; text-decoration: none; font-weight: 600;">Signup now</a></div>
+            <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #e2e8f0;">
+                Hostel Owner? <a href="/ownerlogin" style="color: #4f46e5; text-decoration: none; font-weight: 600;">Login</a> or <a href="/ownersignup" style="color: #4f46e5; text-decoration: none; font-weight: 600;">Signup</a>
+            </div>
+            <div style="margin-top: 0.2rem;">
+                Mess Owner? <a href="{% url 'catererlogin' %}" style="color: #4f46e5; text-decoration: none; font-weight: 600;">Login</a> or <a href="{% url 'caterersignup' %}" style="color: #4f46e5; text-decoration: none; font-weight: 600;">Signup</a>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

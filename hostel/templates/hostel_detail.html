@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .detail-container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .top-section {
+        display: flex;
+        gap: 20px;
+    }
+
+    .image-section {
+        flex: 2;
+    }
+
+    .image-section img {
+        width: 100%;
+        border-radius: 12px;
+    }
+
+    .side-card {
+        flex: 1;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 20px;
+        height: fit-content;
+    }
+
+    .price {
+        font-size: 28px;
+        font-weight: bold;
+        color: #222;
+    }
+
+    .btn-main {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        background: #ff6f00;
+        color: white;
+        text-align: center;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .tabs {
+        margin-top: 30px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .tabs span {
+        margin-right: 25px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .section {
+        margin-top: 25px;
+    }
+
+    .badge {
+        background: #e8f0fe;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 8px;
+    }
+
+    .btn-contact {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin-top: 12px;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 600;
+
+        color: #6b3e26;
+        /* Brown text */
+        border: 2px solid #6b3e26;
+        /* Brown border */
+        border-radius: 8px;
+
+        background: transparent;
+        transition: all 0.3s ease;
+    }
+
+    .btn-contact:hover {
+        background: #6b3e26;
+        color: #ffffff;
+    }
+</style>
+
+<div class="detail-container" style="position: relative;">
+    {% if available_beds <= 0 %}
+    <div style="position: absolute; top: 15px; right: -10px; background: #e11d48; color: white; padding: 8px 16px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10; border-radius: 4px 0 0 4px;">
+        ⚠️ All rooms from all floors of this hostel are booked!
+        <div style="position: absolute; top: 100%; right: 0; border-top: 10px solid #9f1239; border-right: 10px solid transparent; width: 0; height: 0;"></div>
+    </div>
+    {% endif %}
+
+    <!-- HEADER -->
+    <h1>{{ hostel.name }}</h1>
+    <p>📍 {{ hostel.address }}</p>
+    <div class="badge">⭐ 4.5 / 5 Rated</div>
+
+    <!-- TOP SECTION -->
+    <div class="top-section">
+
+        <!-- IMAGE -->
+        <div class="image-section">
+            <img src="{{ hostel.image.url }}" alt="Hostel Image">
+        </div>
+
+        <!-- PRICE CARD -->
+        <div class="side-card">
+            <h3>{{ hostel.room_type }}</h3>
+            <p>{{ hostel.category }} Hostel</p>
+
+            <div class="price">₹{{ hostel.rent }}</div>
+            <p>per month</p>
+
+            {% if available_beds > 0 %}
+                <p style="color: #16a34a; font-weight: bold; text-align: center; margin-top: 10px; padding: 8px; background: #dcfce7; border-radius: 8px;">🟢 {{ available_beds }} Beds Available</p>
+                <a href="{% url 'book_hostel' hostel.id %}" class="btn-main">Book Now</a>
+            {% else %}
+                <p style="color: #dc2626; font-weight: bold; text-align: center; margin-top: 15px; padding: 10px; border: 1px solid #dc2626; border-radius: 8px; background: #fef2f2;">No rooms available in the hostel</p>
+            {% endif %}
+            <button onclick="openContactModal()" class="btn-contact"
+                style="cursor: pointer; font-size: 1rem; font-family: inherit;">
+                Contact Owner
+            </button>
+
+
+        </div>
+
+    </div>
+
+    <!-- TABS -->
+
+
+    <!-- DESCRIPTION & MESS INFO -->
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 25px;">
+        <div style="flex: 1; min-width: 300px;">
+            <h3 style="margin-bottom: 10px;">About this hostel</h3>
+            <p style="color: var(--text-muted); line-height: 1.8;">
+                {{ hostel.description|default:"Comfortable and secure hostel ideal for students. Provides a safe environment with 24/7 security, high-speed Wi-Fi, and nutritious food. Located conveniently near major colleges and coaching centers." }}
+            </p>
+        </div>
+
+        {% if hostel.mess and hostel.mess.is_active %}
+        <div style="flex: 1; min-width: 300px; background: #fffbeb; padding: 20px; border-radius: 12px; border: 1px solid #fde68a;">
+            <h3 style="color: #b45309; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+                <span>🍽️ Mess Facility Active</span>
+                <span style="font-size:12px; background:#fef3c7; padding:4px 8px; border-radius:12px; color:#92400e; border:1px solid #fcd34d;">₹{{ hostel.mess.monthly_price }}/mo</span>
+            </h3>
+            
+            {% if hostel.mess.managed_by_caterer and hostel.mess.caterer_name %}
+            <p style="font-size: 0.8rem; color: #b45309; margin-bottom: 5px; font-weight:bold;">Powered by {{ hostel.mess.caterer_name }}</p>
+            {% endif %}
+            
+            <p style="font-size: 0.9rem; margin-bottom: 15px; color: #78350f;">Subscribe to our mess for hygienic, delicious meals directly inside your dashboard.</p>
+            
+            <div style="font-size: 0.85rem; color: #78350f; display: flex; justify-content: space-between; border-top: 1px dashed #fcd34d; border-bottom: 1px dashed #fcd34d; padding: 10px 0; margin-bottom: 15px;">
+                <span><strong>Brkfst:</strong> {{ hostel.mess.breakfast_time|slice:":5" }}</span>
+                <span><strong>Lunch:</strong> {{ hostel.mess.lunch_time|slice:":5" }}</span>
+                <span><strong>Dnnr:</strong> {{ hostel.mess.dinner_time|slice:":5" }}</span>
+            </div>
+            
+            {% if request.session.user_id %}
+            <form action="{% url 'subscribe_mess' hostel.id %}" method="POST" style="display: flex; gap: 8px;">
+                {% csrf_token %}
+                <select name="plan_type" style="padding: 8px; border-radius: 6px; border: 1px solid #fcd34d; background: white; flex:1;">
+                    <option value="Monthly">Monthly</option>
+                    <option value="Daily">Daily (₹{{ hostel.mess.daily_price }})</option>
+                </select>
+                <select name="food_preference" style="padding: 8px; border-radius: 6px; border: 1px solid #fcd34d; background: white;">
+                    <option value="Veg">Veg</option>
+                    <option value="Non-Veg">Non-Veg</option>
+                </select>
+                <button type="submit" style="background: #b45309; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s;">Join</button>
+            </form>
+            {% else %}
+            <div style="font-size: 0.85rem; color: #b45309;"><a href="{% url 'login' %}" style="font-weight: bold; color: #92400e; text-decoration: underline;">Login</a> to subscribe to this mess.</div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CONTACT OWNER MODAL (Dynamic) -->
+    <div id="contactModal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
+        <div class="modal-content"
+            style="background: white; width: 90%; max-width: 400px; padding: 2rem; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: relative;">
+
+            <button onclick="closeContactModal()"
+                style="position: absolute; top: 1rem; right: 1rem; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #64748b;">&times;</button>
+
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div
+                    style="width: 80px; height: 80px; background: linear-gradient(135deg, #FF6B6B, #FF8E53); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">
+                    👤
+                </div>
+                <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e293b;">{{ hostel.owner.name }}</h3>
+                <p style="color: #64748b; font-size: 0.9rem;">Owner of {{ hostel.name }}</p>
+            </div>
+
+            <div style="display: grid; gap: 1rem;">
+                <a href="tel:{{ hostel.owner.phone }}"
+                    style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 16px; text-decoration: none; color: #166534; transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                    <div
+                        style="width: 40px; height: 40px; background: #22c55e; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                        📞</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem;">Call Now</div>
+                        <div style="font-size: 0.85rem; opacity: 0.8;">{{ hostel.owner.phone }}</div>
+                    </div>
+                </a>
+
+                <a href="https://wa.me/{{ hostel.owner.phone }}?text=Hi, I am interested in {{ hostel.name }}"
+                    target="_blank"
+                    style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; text-decoration: none; color: #1e40af; transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                    <div
+                        style="width: 40px; height: 40px; background: #3b82f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                        💬</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem;">WhatsApp</div>
+                        <div style="font-size: 0.85rem; opacity: 0.8;">Chat instantly</div>
+                    </div>
+                </a>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: #94a3b8;">
+                Response time: usually within 1 hour
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.display = 'flex';
+            // Trigger reflow
+            modal.offsetHeight;
+            modal.style.opacity = '1';
+            modal.querySelector('.modal-content').style.transform = 'scale(1)';
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.opacity = '0';
+            modal.querySelector('.modal-content').style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // Close on click outside
+        document.getElementById('contactModal').onclick = function (e) {
+            if (e.target === this) {
+                closeContactModal();
+            }
+        }
+    </script>
+    <!-- UTILITY TOOLBAR (New Feature by Tech) -->
+    <div
+        style="background: #f8fafc; padding: 1rem; border-radius: 12px; margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <button onclick="window.print()" class="btn-ghost" style="background: white; border: 1px solid var(--border);">
+            🖨️ Print Details
+        </button>
+        <button onclick="shareLink()" class="btn-ghost" style="background: white; border: 1px solid var(--border);">
+            🔗 Share Link
+        </button>
+    </div>
+
+    <hr style="margin: 3rem 0; border: 0; border-top: 1px solid var(--border);">
+
+    <!-- RECOMMENDED & RECENT -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+
+        <!-- Recommended -->
+        <div>
+            <h3 style="margin-bottom: 1rem;">Similar Hostels</h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for h in recommended_hostels|slice:":3" %}
+                <a href="{% url 'hostel_detail' h.id %}"
+                    style="display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; border: 1px solid var(--border); padding: 0.8rem; border-radius: 12px; background: white; transition: transform 0.2s;">
+                    <div
+                        style="width: 60px; height: 60px; border-radius: 8px; background-image: url('{{ h.image.url }}'); background-size: cover;">
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">{{ h.name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">₹{{ h.rent }}/mo</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recently Viewed (New Feature) -->
+        {% if recent_hostels %}
+        <div>
+            <h3 style="margin-bottom: 1rem;">Recently Viewed</h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for h in recent_hostels|slice:":3" %}
+                <a href="{% url 'hostel_detail' h.id %}"
+                    style="display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; border: 1px solid var(--border); padding: 0.8rem; border-radius: 12px; background: white; transition: transform 0.2s;">
+                    <div
+                        style="width: 60px; height: 60px; border-radius: 8px; background-image: url('{{ h.image.url }}'); background-size: cover;">
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">{{ h.name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Last viewed just now</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <a href="/" style="display:inline-block; margin-top:3rem; font-weight: 500; color: var(--primary);">
+        ⬅ Back to Home
+    </a>
+
+</div>
+
+<script>
+    function shareLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert("Link copied to clipboard!");
+        });
+    }
+</script>
+
+{% endblock %}

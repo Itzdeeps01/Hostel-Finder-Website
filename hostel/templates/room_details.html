@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 40px auto; padding: 20px;">
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.8rem; font-weight: 600;">Room & Flatmates</h2>
+        <p style="color: var(--text-muted);">Details for your stay at {{ booking.hostel.name }}</p>
+    </div>
+
+    {% if room %}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card" style="padding: 1.5rem; background: white; border-radius: 16px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top: 0; color: #0ea5e9;">Room Details</h3>
+            <p><strong>Room Number:</strong> {{ room.room_number }}</p>
+            <p><strong>Capacity:</strong> {{ room.capacity }} beds</p>
+            <p><strong>Available Beds:</strong>
+                {% if available_beds > 0 %}
+                <span style="color: #16a34a; font-weight: 600;">{{ available_beds }}</span>
+                {% else %}
+                <span style="color: #dc2626; font-weight: 600;">Full</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="card" style="padding: 1.5rem; background: white; border-radius: 16px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top: 0; color: #0ea5e9;">Your Flatmates</h3>
+            {% if flatmates %}
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for mate in flatmates %}
+                <li
+                    style="padding: 0.8rem 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="width: 40px; height: 40px; background: #e0f2fe; color: #0284c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
+                        {{ mate.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; color: #334155;">{{ mate.username }}</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">{{ mate.email }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p style="color: #64748b; margin-top: 1rem;">No other flatmates assigned to this room yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card"
+        style="padding: 2rem; background: #fffbeb; color: #b45309; text-align: center; border-radius: 16px;">
+        <h3 style="margin-top: 0;">Room Not Assigned Yet</h3>
+        <p>The owner has not assigned a room to your booking yet. Please check back later or contact the owner.</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'my_bookings' %}" class="btn btn-outline">Back to Bookings</a>
+    </div>
+</div>
+{% endblock %}

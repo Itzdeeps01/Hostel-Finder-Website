@@ -1,0 +1,10 @@
+{
+  "appId": "com.hostelfinder.app",
+  "appName": "HostelFinder",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "http://10.134.8.35:8000",
+    "cleartext": true
+  }
+}
